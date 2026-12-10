@@ -1,3 +1,4 @@
+@using Microsoft.AspNetCore.Html
 @model InventoryManagement.Web.ViewModels.Products.ProductListViewModel
 @{
     ViewData["Title"] = "Products";
@@ -205,12 +206,14 @@
         return query;
     }
 
-    string GetSortIcon(string field)
+    public IHtmlContent GetSortIcon(string field)
     {
-        if (Model.Query.ValidatedSortBy != field) return "<i class=\"bi bi-arrow-up-down text-muted\"></i>";
-        return Model.Query.ValidatedSortDirection == "asc"
+        if (Model.Query.ValidatedSortBy != field)
+            return new HtmlString("<i class=\"bi bi-arrow-up-down text-muted\"></i>");
+
+        return new HtmlString(Model.Query.ValidatedSortDirection == "asc"
             ? "<i class=\"bi bi-arrow-up text-primary\"></i>"
-            : "<i class=\"bi bi-arrow-down text-primary\"></i>";
+            : "<i class=\"bi bi-arrow-down text-primary\"></i>");
     }
 
     string GetPageUrl(int page)

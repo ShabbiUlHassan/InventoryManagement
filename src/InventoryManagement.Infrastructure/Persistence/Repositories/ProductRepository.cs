@@ -124,8 +124,15 @@ public sealed class ProductRepository : IProductRepository
             entry = _context.Entry(product);
         }
 
-        // Set the original RowVersion so EF Core uses it in WHERE clause
-        entry.Property("RowVersion").OriginalValue = rowVersion;
+        // Set the original RowVersion so EF Core uses it in WHERE clause.
+        // Guard against a missing/empty token (e.g. a form that posted no
+        // rowVersion): overwriting the tracked original value with an empty
+        // byte[] makes the WHERE clause never match and produces a false
+        // "modified by another user" concurrency conflict. The entity was
+        // loaded fresh in this request, so its tracked original value is
+        // already the current database value.
+        if (rowVersion is { Length: > 0 })
+            entry.Property("RowVersion").OriginalValue = rowVersion;
         entry.State = EntityState.Modified;
     }
 }

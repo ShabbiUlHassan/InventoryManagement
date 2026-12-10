@@ -13,5 +13,6 @@ public sealed record ProductDetailsDto(
     bool IsLowStock,
     DateTime CreatedUtc,
     DateTime UpdatedUtc,
-    IReadOnlyList<StockMovementDto> MovementHistory
+    IReadOnlyList<StockMovementDto> MovementHistory,
+    byte[]? RowVersion
 );

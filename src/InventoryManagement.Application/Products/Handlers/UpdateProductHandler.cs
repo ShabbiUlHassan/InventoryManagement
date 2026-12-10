@@ -28,6 +28,14 @@ public sealed class UpdateProductHandler
 
         try
         {
+            // Reactivate first: UpdateDetails() throws for inactive products,
+            // so a deactivated product can never be reactivated through Edit
+            // if the details update runs before Activate().
+            if (command.Request.IsActive && !product.IsActive)
+            {
+                product.Activate();
+            }
+
             product.UpdateDetails(
                 command.Request.Name,
                 command.Request.Description,
@@ -38,10 +46,6 @@ public sealed class UpdateProductHandler
             {
                 product.Deactivate();
             }
-            else if (command.Request.IsActive && !product.IsActive)
-            {
-                product.Activate();
-            }
 
             await _unitOfWork.SaveChangesAsync(ct);
             return Result.Success();
@@ -49,6 +53,10 @@ public sealed class UpdateProductHandler
         catch (DbUpdateConcurrencyException)
         {
             return Result.Failure("This product was modified by another user. Please reload and try again.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Result.Failure(ex.Message);
         }
     }
 }

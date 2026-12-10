@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<CreateProductHandler>();
         services.AddScoped<UpdateProductHandler>();
         services.AddScoped<DeactivateProductHandler>();
+        services.AddScoped<ActivateProductHandler>();
         services.AddScoped<RecordStockMovementHandler>();
 
         // Handlers - Queries

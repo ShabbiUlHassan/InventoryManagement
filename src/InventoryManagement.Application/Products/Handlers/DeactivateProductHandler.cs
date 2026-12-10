@@ -35,5 +35,9 @@ public sealed class DeactivateProductHandler
         {
             return Result.Failure("This product was modified by another user. Please reload and try again.");
         }
+        catch (InvalidOperationException ex)
+        {
+            return Result.Failure(ex.Message);
+        }
     }
 }

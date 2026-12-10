@@ -81,7 +81,7 @@ InventoryManagement.Domain         Product, StockMovement, MovementType, domain 
 4. `SaveChangesAsync` — EF checks `RowVersion`; commit on success.
 5. On `DbUpdateConcurrencyException`: rollback (`UnitOfWork.RollbackTransactionAsync` also `ChangeTracker.Clear()`), recompute fresh stock, return `Result.Failure` telling the user the latest available stock. Generic exceptions roll back and return a generic failure — no orphaned movements.
 
-`UpdateProductHandler`/`DeactivateProductHandler` use the same token via `IProductRepository.AttachWithOriginalRowVersion(product, rowVersion)` (the `RowVersion` round-trips through a hidden form field). Known simplification: `ProductsController.Edit` GET currently passes `Array.Empty<byte>()` as the RowVersion instead of the entity's — fix there if touching edit concurrency.
+`UpdateProductHandler`/`ActivateProductHandler`/`DeactivateProductHandler` use the same token via `IProductRepository.AttachWithOriginalRowVersion(product, rowVersion)` (the `RowVersion` round-trips through a hidden form field; it originates from `Product.RowVersion` → `ProductDetailsDto.RowVersion` → the Edit/Details views — never substitute an empty array, which makes EF's `WHERE RowVersion = ...` match zero rows and produces a false "modified by another user" conflict). `AttachWithOriginalRowVersion` ignores a null/empty token and keeps the tracked entity's original value. Reactivation via Edit must call `Activate()` **before** `UpdateDetails()`, which throws for inactive products.
 
 ## Testing
 

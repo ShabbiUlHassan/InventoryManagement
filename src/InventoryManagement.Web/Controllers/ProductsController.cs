@@ -18,6 +18,7 @@ public class ProductsController : Controller
     private readonly CreateProductHandler _createProductHandler;
     private readonly UpdateProductHandler _updateProductHandler;
     private readonly DeactivateProductHandler _deactivateProductHandler;
+    private readonly ActivateProductHandler _activateProductHandler;
     private readonly RecordStockMovementHandler _recordMovementHandler;
 
     public ProductsController(
@@ -26,6 +27,7 @@ public class ProductsController : Controller
         CreateProductHandler createProductHandler,
         UpdateProductHandler updateProductHandler,
         DeactivateProductHandler deactivateProductHandler,
+        ActivateProductHandler activateProductHandler,
         RecordStockMovementHandler recordMovementHandler)
     {
         _getProductsHandler = getProductsHandler;
@@ -33,6 +35,7 @@ public class ProductsController : Controller
         _createProductHandler = createProductHandler;
         _updateProductHandler = updateProductHandler;
         _deactivateProductHandler = deactivateProductHandler;
+        _activateProductHandler = activateProductHandler;
         _recordMovementHandler = recordMovementHandler;
     }
 
@@ -107,9 +110,6 @@ public class ProductsController : Controller
         }
 
         var product = result.Value!;
-        // We need to get the RowVersion for the product
-        // For now, we'll need to load the entity separately or pass it through
-        // This is a simplification - in practice you'd get the RowVersion from the repository
 
         var viewModel = new EditProductViewModel
         {
@@ -119,7 +119,11 @@ public class ProductsController : Controller
             Description = product.Description,
             ReorderLevel = product.ReorderLevel,
             IsActive = product.IsActive,
-            RowVersion = Array.Empty<byte>() // Will be populated from hidden field in view
+            // Real token from the loaded entity, round-tripped through the
+            // hidden field so EF's optimistic-concurrency check compares
+            // against the version shown on this page. Passing an empty
+            // array here made every save fail as a false conflict.
+            RowVersion = product.RowVersion ?? Array.Empty<byte>()
         };
 
         return View(viewModel);
@@ -163,6 +167,26 @@ public class ProductsController : Controller
         else
         {
             TempData["Success"] = "Product deactivated successfully.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // POST: Products/Activate/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Activate(int id, byte[] rowVersion, CancellationToken ct)
+    {
+        var command = new ActivateProductCommand(id, rowVersion);
+        var result = await _activateProductHandler.Handle(command, ct);
+
+        if (!result.IsSuccess)
+        {
+            TempData["Error"] = result.Error;
+        }
+        else
+        {
+            TempData["Success"] = "Product activated successfully.";
         }
 
         return RedirectToAction(nameof(Index));

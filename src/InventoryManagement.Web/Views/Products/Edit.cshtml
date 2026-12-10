@@ -116,7 +116,7 @@
                     }
                     else
                     {
-                        <form method="post" asp-action="Deactivate" asp-controller="Products" class="d-inline">
+                        <form method="post" asp-action="Activate" asp-controller="Products" class="d-inline">
                             <input type="hidden" name="id" value="@Model.Id" />
                             <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
                             <p class="text-muted mb-3">This product is currently deactivated.</p>

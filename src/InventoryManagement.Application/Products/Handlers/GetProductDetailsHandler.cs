@@ -42,7 +42,8 @@ public sealed class GetProductDetailsHandler
             currentStock <= product.ReorderLevel,
             product.CreatedUtc,
             product.UpdatedUtc,
-            movements.Select(m => m.ToDto()).ToList()
+            movements.Select(m => m.ToDto()).ToList(),
+            product.RowVersion
         );
 
         return Result<ProductDetailsDto>.Success(dto);

@@ -94,7 +94,7 @@
                 <div class="card-body">
                     @if (Model.IsActive)
                     {
-                        <form method="post" action="@Url.Action("Deactivate", "Products")" class="d-inline">
+                        <form method="post" asp-action="Deactivate" asp-controller="Products" class="d-inline">
                             <input type="hidden" name="id" value="@Model.Id" />
                             <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
                             <p class="text-muted mb-3">Deactivating this product will:</p>
@@ -112,7 +112,7 @@
                     }
                     else
                     {
-                        <form method="post" action="@Url.Action("Deactivate", "Products")" class="d-inline">
+                        <form method="post" asp-action="Deactivate" asp-controller="Products" class="d-inline">
                             <input type="hidden" name="id" value="@Model.Id" />
                             <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
                             <p class="text-muted mb-3">This product is currently deactivated.</p>

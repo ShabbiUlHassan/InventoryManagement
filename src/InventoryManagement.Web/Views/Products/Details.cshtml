@@ -23,7 +23,7 @@
             </a>
             @if (Model.Product.IsActive)
             {
-                <form method="post" action="@Url.Action("Deactivate", "Products")" class="d-inline">
+                <form method="post" asp-action="Deactivate" asp-controller="Products" class="d-inline">
                     <input type="hidden" name="id" value="@Model.Product.Id" />
                     @* <input type="hidden"
                            name="rowVersion"
@@ -36,7 +36,7 @@
             }
             else
             {
-                <form method="post" action="@Url.Action("Deactivate", "Products")" class="d-inline">
+                <form method="post" asp-action="Deactivate" asp-controller="Products" class="d-inline">
                     <input type="hidden" name="id" value="@Model.Product.Id" />
                    @*  <input type="hidden"
                            name="rowVersion"
@@ -157,7 +157,7 @@
                     <h5 class="mb-0"><i class="bi bi-arrow-down-up"></i> Record Stock Movement</h5>
                 </div>
                 <div class="card-body">
-                    <form method="post" action="@Url.Action("RecordMovement", "Products")" class="row g-3">
+                    <form method="post" asp-action="RecordMovement" asp-controller="Products" class="row g-3">
                         <input type="hidden" name="ProductId" value="@Model.Product.Id" />
 
                         <div class="col-12 col-md-4">

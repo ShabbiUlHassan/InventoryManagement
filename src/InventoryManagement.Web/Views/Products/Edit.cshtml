@@ -31,6 +31,10 @@
                 </div>
                 <div class="card-body">
                     <form method="post" asp-action="Edit" class="needs-validation" novalidate>
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                        }
                         <input type="hidden" name="Id" value="@Model.Id" />
                         <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
 

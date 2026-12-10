@@ -30,6 +30,10 @@
                 </div>
                 <div class="card-body">
                     <form method="post" asp-action="Create" class="needs-validation" novalidate>
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                        }
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
                                 <label for="Sku" class="form-label">SKU <span class="text-danger">*</span></label>

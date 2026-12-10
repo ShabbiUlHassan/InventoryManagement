@@ -1,0 +1,149 @@
+@model InventoryManagement.Web.ViewModels.Products.EditProductViewModel
+@{
+    ViewData["Title"] = $"Edit Product - {Model.Sku}";
+}
+
+<div class="product-form-page">
+    <!-- Page Header -->
+    <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div>
+            <nav aria-label="Breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Dashboard")">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Products")">Products</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Details", "Products", new { id = Model.Id })">@Model.Sku</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Edit</li>
+                </ol>
+            </nav>
+            <h1><i class="bi bi-pencil"></i> Edit Product</h1>
+            <p class="text-muted mb-0">@Model.Name</p>
+        </div>
+        <a href="@Url.Action("Details", "Products", new { id = Model.Id })" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Details
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Product Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-action="Edit" class="needs-validation" novalidate>
+                        <input type="hidden" name="Id" value="@Model.Id" />
+                        <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">SKU</label>
+                                <input type="text" class="form-control" value="@Model.Sku" readonly />
+                                <div class="form-text">SKU cannot be changed after creation</div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="Name" class="form-label">Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="Name" name="Name"
+                                       value="@Model.Name" maxlength="200" required />
+                                <div class="invalid-feedback">Name is required</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="Description" class="form-label">Description</label>
+                                <textarea class="form-control" id="Description" name="Description"
+                                          rows="3" maxlength="1000">@Model.Description</textarea>
+                                <div class="form-text">Optional product description (max 1000 characters)</div>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="ReorderLevel" class="form-label">Reorder Level <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="ReorderLevel" name="ReorderLevel"
+                                       min="0" max="99999" required
+                                       value="@Model.ReorderLevel" />
+                                <div class="invalid-feedback">Reorder level cannot be negative</div>
+                                <div class="form-text">Stock level that triggers low-stock alert (0 = no alert)</div>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <div class="form-check form-switch mt-4">
+                                    <input class="form-check-input" type="checkbox" id="IsActive" name="IsActive"
+                                           @(Model.IsActive ? "checked" : "") />
+                                    <label class="form-check-label" for="IsActive">Active</label>
+                                </div>
+                                <div class="form-text">Inactive products cannot receive new stock movements</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Save Changes
+                            </button>
+                            <a href="@Url.Action("Details", "Products", new { id = Model.Id })" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Deactivate/Activate Section -->
+            <div class="card mt-4 border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Product Status</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.IsActive)
+                    {
+                        <form method="post" action="@Url.Action("Deactivate", "Products")" class="d-inline">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+                            <p class="text-muted mb-3">Deactivating this product will:</p>
+                            <ul class="mb-3">
+                                <li>Hide it from the active product list</li>
+                                <li>Prevent new stock movements from being recorded</li>
+                                <li>Preserve all historical movement records</li>
+                                <li>Allow reactivation later</li>
+                            </ul>
+                            <button type="submit" class="btn btn-warning"
+                                    onclick="return confirm('Are you sure you want to deactivate this product? This will prevent new stock movements but preserve all history.');">
+                                <i class="bi bi-pause-circle"></i> Deactivate Product
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" action="@Url.Action("Deactivate", "Products")" class="d-inline">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+                            <p class="text-muted mb-3">This product is currently deactivated.</p>
+                            <button type="submit" class="btn btn-success"
+                                    onclick="return confirm('Reactivate this product?');">
+                                <i class="bi bi-play-circle"></i> Reactivate Product
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Form validation
+        (function() {
+            'use strict';
+            var forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+}

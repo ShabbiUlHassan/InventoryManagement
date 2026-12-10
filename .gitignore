@@ -1,0 +1,70 @@
+# Build outputs
+bin/
+obj/
+out/
+
+# IDE
+.vs/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# User secrets
+**/secrets.json
+**/appsettings.Development.json
+**/appsettings.Local.json
+
+# Logs
+logs/
+*.log
+
+# Test results
+TestResults/
+*.trx
+coverage/
+
+# NuGet
+packages/
+*.nupkg
+
+# Database
+*.mdf
+*.ldf
+
+# EF Core
+Migrations/*.Designer.cs
+Migrations/*.cs
+!Migrations/*.cs
+
+# LocalDB
+*.mdf
+*.ldf
+
+# Visual Studio
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Build
+*.dll
+*.exe
+*.pdb
+
+# Temporary files
+*.tmp
+*.temp

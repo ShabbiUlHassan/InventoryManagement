@@ -1,0 +1,277 @@
+@model InventoryManagement.Web.ViewModels.Products.ProductDetailsViewModel
+@using InventoryManagement.Domain.Enums
+@{
+    ViewData["Title"] = $"Product Details - {Model.Product.Sku}";
+}
+
+<div class="product-details-page">
+    <!-- Page Header -->
+    <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div>
+            <nav aria-label="Breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Dashboard")">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Products")">Products</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.Product.Sku</li>
+                </ol>
+            </nav>
+            <h1>@Model.Product.Name <small class="text-muted fw-normal">(@Model.Product.Sku)</small></h1>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="@Url.Action("Edit", "Products", new { id = Model.Product.Id })" class="btn btn-outline-primary">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+            @if (Model.Product.IsActive)
+            {
+                <form method="post" action="@Url.Action("Deactivate", "Products")" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.Product.Id" />
+                    @* <input type="hidden"
+                           name="rowVersion"
+                           value="@Convert.ToBase64String(Model.Product.RowVersion ?? Array.Empty<byte>())" /> *@
+                    <button type="submit" class="btn btn-outline-danger"
+                            onclick="return confirm('Are you sure you want to deactivate this product? This will prevent new stock movements but preserve all history.');">
+                        <i class="bi bi-pause-circle"></i> Deactivate
+                    </button>
+                </form>
+            }
+            else
+            {
+                <form method="post" action="@Url.Action("Deactivate", "Products")" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.Product.Id" />
+                   @*  <input type="hidden"
+                           name="rowVersion"
+                           value="@Convert.ToBase64String(Model.Product.RowVersion ?? Array.Empty<byte>())" /> *@
+                    <button type="submit" class="btn btn-outline-success"
+                            onclick="return confirm('Reactivate this product?');">
+                        <i class="bi bi-play-circle"></i> Activate
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Product Info & Current Stock -->
+        <div class="col-12 col-xl-5">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Product Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">SKU</dt>
+                        <dd class="col-sm-8"><code>@Model.Product.Sku</code></dd>
+
+                        <dt class="col-sm-4">Name</dt>
+                        <dd class="col-sm-8">@Model.Product.Name</dd>
+
+                        <dt class="col-sm-4">Description</dt>
+                        <dd class="col-sm-8">@(Model.Product.Description ?? "<span class=\"text-muted\">No description</span>")</dd>
+
+                        <dt class="col-sm-4">Reorder Level</dt>
+                        <dd class="col-sm-8">@Model.Product.ReorderLevel units</dd>
+
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Product.IsActive)
+                            {
+                                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary"><i class="bi bi-pause-circle"></i> Inactive</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Created</dt>
+                        <dd class="col-sm-8">@Model.Product.CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm") UTC</dd>
+
+                        <dt class="col-sm-4">Updated</dt>
+                        <dd class="col-sm-8">@Model.Product.UpdatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm") UTC</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Current Stock Card -->
+            <div class="card mt-4 h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-box"></i> Current Stock</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="stock-display mb-3">
+                        <span class="stock-value @(Model.Product.IsLowStock ? "text-danger" : "text-success")">
+                            @Model.Product.CurrentStock
+                        </span>
+                        <span class="stock-unit text-muted">units</span>
+                    </div>
+
+                    <div class="stock-status mb-3">
+                        @if (Model.Product.IsLowStock)
+                        {
+                            if (Model.Product.CurrentStock == Model.Product.ReorderLevel)
+                            {
+                                <span class="badge bg-warning fs-6 px-3 py-2">
+                                    <i class="bi bi-exclamation-triangle"></i> At Reorder Level
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger fs-6 px-3 py-2">
+                                    <i class="bi bi-x-circle"></i> Below Reorder Level
+                                </span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="badge bg-success fs-6 px-3 py-2">
+                                <i class="bi bi-check-circle"></i> Well Stocked
+                            </span>
+                        }
+                    </div>
+
+                    <div class="stock-progress">
+                        <div class="progress" style="height: 8px;">
+                            @{
+                                var maxStock = Math.Max(Model.Product.ReorderLevel * 3, Model.Product.CurrentStock);
+                                var percentage = maxStock > 0 ? (double)Model.Product.CurrentStock / maxStock * 100 : 0;
+                                var progressClass = Model.Product.IsLowStock ? "bg-danger" : (percentage < 50 ? "bg-warning" : "bg-success");
+                            }
+                            <div class="progress-bar @progressClass" role="progressbar"
+                                 style="width: @Math.Min(percentage, 100)%;"
+                                 aria-valuenow="@Model.Product.CurrentStock"
+                                 aria-valuemin="0"
+                                 aria-valuemax="@maxStock">
+                            </div>
+                        </div>
+                        <small class="text-muted">Reorder at @Model.Product.ReorderLevel units</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Record Movement & History -->
+        <div class="col-12 col-xl-7">
+            <!-- Record Movement Form -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-arrow-down-up"></i> Record Stock Movement</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="@Url.Action("RecordMovement", "Products")" class="row g-3">
+                        <input type="hidden" name="ProductId" value="@Model.Product.Id" />
+
+                        <div class="col-12 col-md-4">
+                            <label for="Type" class="form-label">Movement Type <span class="text-danger">*</span></label>
+                            <select class="form-select" id="Type" name="Type" required>
+                                <option value="1" selected="@(Model.MovementForm.Type == MovementType.In)">
+                                    <i class="bi bi-arrow-down-circle text-success"></i> Stock In (Received)
+                                </option>
+                                <option value="2" selected="@(Model.MovementForm.Type == MovementType.Out)">
+                                    <i class="bi bi-arrow-up-circle text-danger"></i> Stock Out (Issued)
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="Quantity" class="form-label">Quantity <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="Quantity" name="Quantity"
+                                   min="1" max="9999" required
+                                   value="@(Model.MovementForm.Quantity > 0 ? Model.MovementForm.Quantity : "")"
+                                   placeholder="Enter quantity" />
+                            <div class="form-text">Must be a positive integer</div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="Note" class="form-label">Note</label>
+                            <input type="text" class="form-control" id="Note" name="Note"
+                                   maxlength="500" placeholder="Optional note (e.g., PO #, reason)"
+                                   value="@Model.MovementForm.Note" />
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary" @(!Model.Product.IsActive ? "disabled" : "")>
+                                <i class="bi bi-plus-circle"></i> Record Movement
+                            </button>
+                            @if (!Model.Product.IsActive)
+                            {
+                                <span class="text-muted ms-2">Product is inactive - cannot record movements</span>
+                            }
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Movement History -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Movement History</h5>
+                    <span class="badge bg-primary">@Model.Product.MovementHistory.Count records</span>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.Product.MovementHistory.Count == 0)
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-clock-history text-muted" style="font-size: 2rem;"></i>
+                            <p class="text-muted mt-2">No movements recorded yet</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 160px;">Date & Time</th>
+                                        <th style="width: 100px;">Type</th>
+                                        <th style="width: 100px;">Quantity</th>
+                                        <th>Note</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var movement in Model.Product.MovementHistory)
+                                    {
+                                        var isIn = movement.Type == MovementType.In;
+                                        <tr>
+                                            <td>
+                                                <small>@movement.CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small>
+                                            </td>
+                                            <td>
+                                                @if (isIn)
+                                                {
+                                                    <span class="badge bg-success"><i class="bi bi-arrow-down-circle"></i> In</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger"><i class="bi bi-arrow-up-circle"></i> Out</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold @(isIn ? "text-success" : "text-danger")">
+                                                    @(isIn ? "+" : "-")@movement.Quantity
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @(movement.Note ?? "<span class=\"text-muted\">—</span>")
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Client-side validation for quantity
+        document.getElementById('Quantity')?.addEventListener('input', function() {
+            if (this.value < 1) this.setCustomValidity('Quantity must be at least 1');
+            else this.setCustomValidity('');
+        });
+    </script>
+}

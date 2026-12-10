@@ -70,8 +70,11 @@
 
                             <div class="col-12 col-md-4">
                                 <div class="form-check form-switch mt-4">
-                                    <input class="form-check-input" type="checkbox" id="IsActive" name="IsActive"
-                                           @(Model.IsActive ? "checked" : "") />
+                                    @* asp-for renders value="true" (checked) plus a hidden
+                                       "false" input, so the bool binder receives true/false.
+                                       A hand-written checkbox without value posts "on",
+                                       which fails bool binding ("value 'on' is not valid"). *@
+                                    <input class="form-check-input" asp-for="IsActive" />
                                     <label class="form-check-label" for="IsActive">Active</label>
                                 </div>
                                 <div class="form-text">Inactive products cannot receive new stock movements</div>

@@ -98,7 +98,11 @@
                 <div class="card-body">
                     @if (Model.IsActive)
                     {
-                        <form method="post" asp-action="Deactivate" asp-controller="Products" class="d-inline">
+                        <form method="post" asp-action="Deactivate" asp-controller="Products" class="d-inline"
+                              data-confirm-title="Deactivate product?"
+                              data-confirm-message="Deactivate @Model.Name (@Model.Sku)?"
+                              data-confirm-button="Deactivate Product"
+                              data-confirm-variant="danger">
                             <input type="hidden" name="id" value="@Model.Id" />
                             <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
                             <p class="text-muted mb-3">Deactivating this product will:</p>
@@ -108,20 +112,22 @@
                                 <li>Preserve all historical movement records</li>
                                 <li>Allow reactivation later</li>
                             </ul>
-                            <button type="submit" class="btn btn-warning"
-                                    onclick="return confirm('Are you sure you want to deactivate this product? This will prevent new stock movements but preserve all history.');">
+                            <button type="submit" class="btn btn-warning">
                                 <i class="bi bi-pause-circle"></i> Deactivate Product
                             </button>
                         </form>
                     }
                     else
                     {
-                        <form method="post" asp-action="Activate" asp-controller="Products" class="d-inline">
+                        <form method="post" asp-action="Activate" asp-controller="Products" class="d-inline"
+                              data-confirm-title="Reactivate product?"
+                              data-confirm-message="Reactivate @Model.Name (@Model.Sku)?"
+                              data-confirm-button="Reactivate Product"
+                              data-confirm-variant="success">
                             <input type="hidden" name="id" value="@Model.Id" />
                             <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
                             <p class="text-muted mb-3">This product is currently deactivated.</p>
-                            <button type="submit" class="btn btn-success"
-                                    onclick="return confirm('Reactivate this product?');">
+                            <button type="submit" class="btn btn-success">
                                 <i class="bi bi-play-circle"></i> Reactivate Product
                             </button>
                         </form>

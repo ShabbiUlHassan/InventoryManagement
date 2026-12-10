@@ -23,26 +23,32 @@
             </a>
             @if (Model.Product.IsActive)
             {
-                <form method="post" asp-action="Deactivate" asp-controller="Products" class="d-inline">
+                <form method="post" asp-action="Deactivate" asp-controller="Products" class="d-inline"
+                      data-confirm-title="Deactivate product?"
+                      data-confirm-message="Deactivate @Model.Product.Name (@Model.Product.Sku)?"
+                      data-confirm-button="Deactivate"
+                      data-confirm-variant="danger">
                     <input type="hidden" name="id" value="@Model.Product.Id" />
                     <input type="hidden"
                            name="rowVersion"
                            value="@Convert.ToBase64String(Model.Product.RowVersion ?? Array.Empty<byte>())" />
-                    <button type="submit" class="btn btn-outline-danger"
-                            onclick="return confirm('Are you sure you want to deactivate this product? This will prevent new stock movements but preserve all history.');">
+                    <button type="submit" class="btn btn-outline-danger">
                         <i class="bi bi-pause-circle"></i> Deactivate
                     </button>
                 </form>
             }
             else
             {
-                <form method="post" asp-action="Activate" asp-controller="Products" class="d-inline">
+                <form method="post" asp-action="Activate" asp-controller="Products" class="d-inline"
+                      data-confirm-title="Reactivate product?"
+                      data-confirm-message="Reactivate @Model.Product.Name (@Model.Product.Sku)?"
+                      data-confirm-button="Activate"
+                      data-confirm-variant="success">
                     <input type="hidden" name="id" value="@Model.Product.Id" />
                     <input type="hidden"
                            name="rowVersion"
                            value="@Convert.ToBase64String(Model.Product.RowVersion ?? Array.Empty<byte>())" />
-                    <button type="submit" class="btn btn-outline-success"
-                            onclick="return confirm('Reactivate this product?');">
+                    <button type="submit" class="btn btn-outline-success">
                         <i class="bi bi-play-circle"></i> Activate
                     </button>
                 </form>

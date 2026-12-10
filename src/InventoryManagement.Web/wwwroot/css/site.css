@@ -754,6 +754,13 @@ code {
 .btn-group .btn-outline-secondary:hover {
   transform: none;
 }
+/* Keep the View (eye) icon's color on hover/active: the button background
+   stays --surface here, so Bootstrap's white hover color would wash the
+   icon out. --bs-btn-color keeps its normal (brand) color. */
+.btn-group .btn-outline-primary:hover .bi-eye,
+.btn-group .btn-outline-primary:active .bi-eye {
+  color: var(--bs-btn-color);
+}
 
 /* Loading state added by site.js while a form submits */
 .btn.loading {

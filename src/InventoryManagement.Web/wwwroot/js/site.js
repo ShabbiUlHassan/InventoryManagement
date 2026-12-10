@@ -153,6 +153,11 @@
   function initFormLoadingStates() {
     document.querySelectorAll('form').forEach(form => {
       form.addEventListener('submit', function() {
+        // Confirmation-modal forms are intercepted before really submitting;
+        // only show the loading state once the user has confirmed.
+        if (form.hasAttribute('data-confirm-message') && form.dataset.confirmed !== 'true') {
+          return;
+        }
         const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
         if (submitBtn && !submitBtn.disabled) {
           submitBtn.disabled = true;
@@ -180,12 +185,81 @@
   // Confirmation Dialogs
   // ========================================
   function initConfirmations() {
-    document.querySelectorAll('[data-confirm]').forEach(element => {
-      element.addEventListener('click', function(e) {
-        const message = this.dataset.confirm;
-        if (!confirm(message)) {
-          e.preventDefault();
-          e.stopPropagation();
+    const modalEl = document.getElementById('confirmModal');
+    if (!modalEl) {
+      return;
+    }
+
+    const titleEl = document.getElementById('confirmModalTitle');
+    const messageEl = document.getElementById('confirmModalMessage');
+    const iconEl = document.getElementById('confirmModalIcon');
+    const actionBtn = document.getElementById('confirmModalAction');
+    let pendingForm = null;
+    let modal = null;
+
+    const variants = {
+      danger: { buttonClass: 'btn-danger', iconClass: 'bi-exclamation-triangle text-danger' },
+      success: { buttonClass: 'btn-success', iconClass: 'bi-check-circle text-success' },
+      warning: { buttonClass: 'btn-warning', iconClass: 'bi-exclamation-triangle text-warning' },
+      primary: { buttonClass: 'btn-primary', iconClass: 'bi-question-circle text-primary' }
+    };
+
+    actionBtn.addEventListener('click', function() {
+      if (!pendingForm) {
+        return;
+      }
+      const form = pendingForm;
+      pendingForm = null;
+      if (modal) {
+        modal.hide();
+      }
+      form.dataset.confirmed = 'true';
+      if (typeof form.requestSubmit === 'function') {
+        form.requestSubmit();
+      } else {
+        form.submit();
+      }
+    });
+
+    // If the user dismisses the modal without confirming, drop the pending
+    // form so a stale confirmation can never submit later.
+    modalEl.addEventListener('hidden.bs.modal', function() {
+      pendingForm = null;
+    });
+
+    document.querySelectorAll('form[data-confirm-message]').forEach(form => {
+      form.addEventListener('submit', function(e) {
+        if (form.dataset.confirmed === 'true') {
+          return; // already confirmed via the modal -- let it submit
+        }
+        e.preventDefault();
+        pendingForm = form;
+
+        titleEl.textContent = form.dataset.confirmTitle || 'Please confirm';
+        messageEl.textContent = form.dataset.confirmMessage;
+        actionBtn.textContent = form.dataset.confirmButton || 'Confirm';
+
+        const variant = variants[form.dataset.confirmVariant] || variants.primary;
+        actionBtn.className = 'btn ' + variant.buttonClass;
+        if (iconEl) {
+          iconEl.className = 'bi fs-5 ' + variant.iconClass;
+        }
+
+        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+          if (!modal) {
+            modal = new bootstrap.Modal(modalEl);
+          }
+          modal.show();
+        } else {
+          // Bootstrap failed to load -- submit without confirmation rather
+          // than falling back to a native browser dialog.
+          pendingForm = null;
+          form.dataset.confirmed = 'true';
+          if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+          } else {
+            form.submit();
+          }
         }
       });
     });
